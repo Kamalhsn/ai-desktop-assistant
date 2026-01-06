@@ -6,6 +6,7 @@ No hardcoded values should exist in business logic.
 """
 
 from pathlib import Path
+import logging
 
 # ----------------------------
 # Application Paths
@@ -25,5 +26,5 @@ ENVIRONMENT = "development"
 # Logging Configuration
 # ----------------------------
 
-LOG_LEVEL = "INFO"
+LOG_LEVEL = logging.DEBUG
 LOG_FILE_NAME = "app.log"
