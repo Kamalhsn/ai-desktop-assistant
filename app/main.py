@@ -1,31 +1,33 @@
 """
 Application entry point.
-Implements the main command loop.
+Orchestrates input, intent detection, and execution.
 """
 
 from app.utils.logger import setup_logger
+from app.nlp.intent_classifier import classify_intent
+from app.execution.executor import CommandExecutor
 
 
 def main() -> None:
     logger = setup_logger()
-    logger.info("Application starting...")
+    executor = CommandExecutor()
 
+    logger.info("Application starting...")
     logger.info("Entering command loop.")
+
     running = True
 
     while running:
         try:
-            command = input(">> ").strip().lower()
+            command = input(">> ").strip()
 
             if not command:
                 continue
 
-            if command == "exit":
-                logger.info("Exit command received.")
-                running = False
-            else:
-                logger.info(f"Unknown command received: {command}")
-                print("Unsupported command.")
+            intent = classify_intent(command)
+            logger.info(f"Intent detected: {intent.name}")
+
+            running = executor.execute(intent)
 
         except KeyboardInterrupt:
             logger.info("Keyboard interrupt received.")
