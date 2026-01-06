@@ -6,6 +6,15 @@ from app.nlp.intent_schema import Intent
 from app.utils.logger import setup_logger
 from app.execution.app_launcher import ApplicationLauncher
 from app.context.session_state import SessionState
+from app.config.constants import (
+    INTENT_EXIT,
+    INTENT_OPEN_APP,
+    INTENT_OPEN_LAST,
+    INTENT_CLOSE_LAST,
+    INTENT_UNKNOWN,
+    MSG_UNSUPPORTED,
+    MSG_NO_PREVIOUS_APP,
+)
 
 
 class CommandExecutor:
@@ -17,34 +26,34 @@ class CommandExecutor:
     def execute(self, intent: Intent) -> bool:
         self.logger.info(f"Executing intent: {intent.name}")
 
-        if intent.name == "EXIT":
+        if intent.name == INTENT_EXIT:
             return False
 
-        if intent.name == "OPEN_APPLICATION":
+        if intent.name == INTENT_OPEN_APP:
             app_name = intent.parameters.get("app_name")
             if self.app_launcher.launch(app_name):
                 self.session.set_last_app(app_name)
             return True
 
-        if intent.name == "OPEN_LAST_APPLICATION":
+        if intent.name == INTENT_OPEN_LAST:
             last_app = self.session.get_last_app()
             if not last_app:
-                print("No previous application to open.")
+                print(MSG_NO_PREVIOUS_APP)
                 return True
             self.app_launcher.launch(last_app)
             return True
 
-        if intent.name == "CLOSE_LAST_APPLICATION":
+        if intent.name == INTENT_CLOSE_LAST:
             last_app = self.session.get_last_app()
             if not last_app:
-                print("No application to close.")
+                print(MSG_NO_PREVIOUS_APP)
                 return True
             self.app_launcher.close(last_app)
             return True
 
-        if intent.name == "UNKNOWN":
-            print("Unsupported command.")
+        if intent.name == INTENT_UNKNOWN:
+            print(MSG_UNSUPPORTED)
             return True
 
-        print("Unhandled command.")
+        print(MSG_UNSUPPORTED)
         return True
