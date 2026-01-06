@@ -1,33 +1,39 @@
 """
-Rule-based intent classifier.
-Deterministic and predictable by design.
+Rule-based intent classifier with proper priority ordering.
 """
 
 from app.nlp.intent_schema import Intent
 
 
 def classify_intent(command: str) -> Intent:
-    """
-    Classify a text command into an Intent.
-    """
-
     command = command.strip().lower()
 
+    # --- High priority: exact commands ---
     if command == "exit":
+        return Intent(name="EXIT", parameters={}, confidence=1.0)
+
+    if command in {"open it again", "open it"}:
         return Intent(
-            name="EXIT",
+            name="OPEN_LAST_APPLICATION",
             parameters={},
-            confidence=1.0
+            confidence=0.9
         )
 
+    if command in {"close it", "close app"}:
+        return Intent(
+            name="CLOSE_LAST_APPLICATION",
+            parameters={},
+            confidence=0.9
+        )
+
+    # --- General pattern: open <application> ---
     if command.startswith("open "):
         app_name = command.replace("open ", "", 1).strip()
-        if app_name:
-            return Intent(
-                name="OPEN_APPLICATION",
-                parameters={"app_name": app_name},
-                confidence=0.9
-            )
+        return Intent(
+            name="OPEN_APPLICATION",
+            parameters={"app_name": app_name},
+            confidence=0.8
+        )
 
     return Intent(
         name="UNKNOWN",
