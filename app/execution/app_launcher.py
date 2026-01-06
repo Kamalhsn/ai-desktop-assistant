@@ -1,38 +1,37 @@
 """
-Application launcher with controlled registry.
+Application launcher using configuration-driven registry.
 """
 
 import subprocess
-from typing import Dict
 from app.utils.logger import setup_logger
+from app.config.app_registry import APPLICATION_REGISTRY
 
 
 class ApplicationLauncher:
     def __init__(self) -> None:
         self.logger = setup_logger()
-        self._registry: Dict[str, str] = {
-            "notepad": "notepad.exe",
-            "calculator": "calc.exe",
-        }
 
     def launch(self, app_name: str) -> bool:
-        executable = self._registry.get(app_name)
+        app_name = app_name.lower().strip()
 
-        if not executable:
+        app_config = APPLICATION_REGISTRY.get(app_name)
+        if not app_config:
             self.logger.warning(f"Application not allowed: {app_name}")
             print(f"Application '{app_name}' is not supported.")
             return False
 
+        command = app_config["command"]
+        self.logger.info(f"Launching application: {app_name}")
+
         try:
-            self.logger.info(f"Launching application: {app_name}")
-            subprocess.Popen([executable])
-            print(f"{app_name} opened.")
+            subprocess.Popen(command, shell=True)
             return True
         except Exception as exc:
-            self.logger.exception(f"Failed to open {app_name}: {exc}")
-            print(f"Failed to open {app_name}.")
+            self.logger.error(f"Failed to launch {app_name}: {exc}")
+            print(f"Failed to launch application: {app_name}")
             return False
 
     def close(self, app_name: str) -> None:
+        # Still simulated — intentional
         self.logger.info(f"Close requested for application: {app_name}")
         print(f"Close operation simulated for '{app_name}'.")
