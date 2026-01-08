@@ -1,10 +1,13 @@
 """
-Application launcher using configuration-driven registry.
+Application launcher tool.
+
+Responsible for safely launching and closing
+whitelisted desktop applications.
 """
 
 import subprocess
-from app.utils.logger import setup_logger
 from app.config.app_registry import APPLICATION_REGISTRY
+from app.utils.logger import setup_logger
 
 
 class ApplicationLauncher:
@@ -12,26 +15,27 @@ class ApplicationLauncher:
         self.logger = setup_logger()
 
     def launch(self, app_name: str) -> bool:
-        app_name = app_name.lower().strip()
+        app_key = app_name.lower().strip()
 
-        app_config = APPLICATION_REGISTRY.get(app_name)
-        if not app_config:
+        if app_key not in APPLICATION_REGISTRY:
             self.logger.warning(f"Application not allowed: {app_name}")
             print(f"Application '{app_name}' is not supported.")
             return False
 
-        command = app_config["command"]
-        self.logger.info(f"Launching application: {app_name}")
+        command = APPLICATION_REGISTRY[app_key]["command"]
 
         try:
+            self.logger.info(f"Launching application: {app_key}")
             subprocess.Popen(command, shell=True)
+            print(f"{app_key} opened.")
             return True
+
         except Exception as exc:
-            self.logger.error(f"Failed to launch {app_name}: {exc}")
-            print(f"Failed to launch application: {app_name}")
+            self.logger.exception(f"Failed to launch {app_key}: {exc}")
+            print(f"Failed to open {app_key}.")
             return False
 
     def close(self, app_name: str) -> None:
-        # Still simulated — intentional
+        # NOTE: real process tracking comes later
         self.logger.info(f"Close requested for application: {app_name}")
         print(f"Close operation simulated for '{app_name}'.")

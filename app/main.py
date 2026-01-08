@@ -1,37 +1,54 @@
 """
 Application entry point.
-Orchestrates input, intent detection, and execution.
+
+Uses voice/text input, agent planning, and tool execution.
 """
 
 from app.utils.logger import setup_logger
-from app.nlp.intent_classifier import classify_intent
-from app.execution.executor import CommandExecutor
+from app.nlp.agent_planner import AgentPlanner
+from app.execution.tool_router import ToolRouter
+from app.speech.speech_to_text import SpeechToText
 
 
 def main() -> None:
     logger = setup_logger()
-    executor = CommandExecutor()
+    planner = AgentPlanner()
+    router = ToolRouter()
+    speech_engine = SpeechToText()
 
+    logger.info("Voice input mode enabled.")
     logger.info("Application starting...")
-    logger.info("Entering command loop.")
+    logger.info("Entering agent command loop.")
 
     running = True
 
     while running:
         try:
-            command = input(">> ").strip()
+            # --- Voice input ---
+            user_input = speech_engine.listen()
 
-            if not command:
+            # --- Fallback to text ---
+            if not user_input:
+                print("⚠️ Voice unavailable. Type your command.")
+                user_input = input(">> ").strip()
+
+            if not user_input:
                 continue
 
-            intent = classify_intent(command)
-            logger.info(f"Intent detected: {intent.name}")
+            if user_input.lower() in ("exit", "quit"):
+                logger.info("Exit requested by user.")
+                break
 
-            running = executor.execute(intent)
+            # --- Agent planning ---
+            decision = planner.decide(user_input)
+            logger.info(f"Agent decision: {decision}")
+
+            # --- Tool execution ---
+            running = router.route(decision)
 
         except KeyboardInterrupt:
             logger.info("Keyboard interrupt received.")
-            running = False
+            break
         except Exception as exc:
             logger.exception(f"Unhandled exception: {exc}")
 

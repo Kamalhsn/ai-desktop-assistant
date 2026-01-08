@@ -1,17 +1,27 @@
 """
-Central application registry.
+Application registry.
 
-Defines which applications are allowed to be launched
-and how they are executed on the OS.
+Defines which desktop applications are allowed
+and how they are launched.
 """
+
+from pathlib import Path
 
 APPLICATION_REGISTRY = {
     "notepad": {
-        "command": "notepad",
-        "description": "Windows Notepad",
+        "command": "notepad.exe",
+        "description": "Windows Notepad text editor",
     },
     "calculator": {
-        "command": "calc",
+        "command": "calc.exe",
         "description": "Windows Calculator",
+    },
+    "character map": {
+        "command": "charmap.exe",
+        "description": "Windows Character Map",
+    },
+    "chrome": {
+        "command": r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        "description": "Google Chrome browser",
     },
 }

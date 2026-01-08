@@ -1,8 +1,5 @@
 """
 Centralized logging configuration.
-
-All modules must use this logger.
-Direct print() statements are not allowed in core logic.
 """
 
 import logging
@@ -11,9 +8,6 @@ from app.config.settings import LOG_DIR, LOG_FILE_NAME, LOG_LEVEL
 
 
 def setup_logger() -> logging.Logger:
-    """
-    Configure and return the application logger.
-    """
     LOG_DIR.mkdir(exist_ok=True)
 
     logger = logging.getLogger("ai_desktop_assistant")
@@ -23,7 +17,7 @@ def setup_logger() -> logging.Logger:
         return logger
 
     formatter = logging.Formatter(
-        "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+        "%(asctime)s | %(levelname)s | %(message)s"
     )
 
     file_handler = RotatingFileHandler(
@@ -32,12 +26,13 @@ def setup_logger() -> logging.Logger:
         backupCount=3,
     )
     file_handler.setFormatter(formatter)
+    file_handler.setLevel(logging.DEBUG)
 
     console_handler = logging.StreamHandler()
     console_handler.setFormatter(formatter)
+    console_handler.setLevel(logging.INFO)
 
     logger.addHandler(file_handler)
     logger.addHandler(console_handler)
 
     return logger
-
