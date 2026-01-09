@@ -1,5 +1,5 @@
 """
-Agent planner for system, network, display, and basic OS actions.
+Agent planner with multi-step reasoning.
 """
 
 from app.utils.logger import setup_logger
@@ -10,99 +10,37 @@ class AgentPlanner:
         self.logger = setup_logger()
 
     def decide(self, user_input: str) -> dict | None:
-        text = user_input.lower().strip()
+        text = user_input.lower()
 
-        # ---------- Battery ----------
-        if "battery" in text:
-            return {
-                "plan": [
-                    {"tool": "system_info", "arguments": {"type": "battery"}}
-                ]
-            }
+        plan = []
 
-        # ---------- CPU ----------
-        if "cpu" in text:
-            return {
-                "plan": [
-                    {"tool": "system_info", "arguments": {"type": "cpu"}}
-                ]
-            }
-
-        # ---------- RAM ----------
-        if "ram" in text:
-            return {
-                "plan": [
-                    {"tool": "system_info", "arguments": {"type": "ram"}}
-                ]
-            }
-
-        # ---------- Memory ----------
-        if "memory" in text or "available memory" in text:
-            return {
-                "plan": [
-                    {"tool": "system_info", "arguments": {"type": "memory"}}
-                ]
-            }
-
-        # ---------- Wi-Fi ----------
-        if "wifi status" in text or "wi-fi status" in text:
-            return {
-                "plan": [
-                    {"tool": "network", "arguments": {"action": "status"}}
-                ]
-            }
-
-        if "wifi on" in text or "turn on wifi" in text:
-            return {
-                "plan": [
-                    {"tool": "network", "arguments": {"action": "on"}}
-                ]
-            }
-
+        # ---- Networking ----
         if "wifi off" in text or "turn off wifi" in text:
-            return {
-                "plan": [
-                    {"tool": "network", "arguments": {"action": "off"}}
-                ]
-            }
+            plan.append({"tool": "network", "arguments": {"action": "wifi_off"}})
 
-        # ---------- Bluetooth ----------
-        if "bluetooth" in text:
-            return {
-                "plan": [
-                    {"tool": "network", "arguments": {"action": "bluetooth"}}
-                ]
-            }
+        if "wifi on" in text:
+            plan.append({"tool": "network", "arguments": {"action": "wifi_on"}})
 
-        # ---------- Brightness ----------
-        if "brightness up" in text or "increase brightness" in text:
-            return {
-                "plan": [
-                    {"tool": "display", "arguments": {"action": "up"}}
-                ]
-            }
+        # ---- Display ----
+        if "lower brightness" in text:
+            plan.append({"tool": "display", "arguments": {"action": "brightness_down"}})
 
-        if "brightness down" in text or "decrease brightness" in text:
-            return {
-                "plan": [
-                    {"tool": "display", "arguments": {"action": "down"}}
-                ]
-            }
+        if "increase brightness" in text:
+            plan.append({"tool": "display", "arguments": {"action": "brightness_up"}})
 
-        # ---------- Network settings ----------
-        if "network settings" in text:
-            return {
-                "plan": [
-                    {"tool": "network", "arguments": {"action": "settings"}}
-                ]
-            }
+        # ---- Applications ----
+        if "open chrome" in text:
+            plan.append({"tool": "open_application", "arguments": {"app_name": "chrome"}})
 
-        # ---------- Exit ----------
-        if text in ("exit", "quit", "close"):
-            return {
-                "plan": [
-                    {"tool": "exit", "arguments": {}}
-                ]
-            }
+        if "open settings" in text:
+            plan.append({"tool": "network", "arguments": {"action": "settings"}})
 
-        return None
+        # ---- Browser search ----
+        if "search" in text and "chrome" in text:
+            query = text.split("search", 1)[1].strip()
+            plan.append({"tool": "browser_search", "arguments": {"query": query}})
+
+        if not plan:
+            return None
+
+        return {"plan": plan}
