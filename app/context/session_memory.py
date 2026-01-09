@@ -1,49 +1,55 @@
 """
-Session-level memory.
+Session memory.
 
-Stores contextual state across agent actions:
-- last opened application
-- last opened directory
-- last search results
-- last opened file index
+Stores contextual state between commands.
 """
-
-from typing import List, Optional
 
 
 class SessionMemory:
-    def __init__(self) -> None:
-        self.last_app: Optional[str] = None
-        self.last_directory: Optional[str] = None
+    def __init__(self):
+        self.last_action = None
+        self.search_results = []
+        self.current_file_index = None
 
-        self.search_results: List[str] = []
-        self.last_opened_index: Optional[int] = None
+    # -------- ACTION MEMORY --------
 
-    # ---------------- APPLICATION ----------------
-    def set_last_app(self, app_name: str) -> None:
-        self.last_app = app_name
+    def set_last_action(self, action: dict):
+        """
+        Save last action EXCEPT repeat actions.
+        """
+        if not action:
+            return
 
-    def get_last_app(self) -> Optional[str]:
-        return self.last_app
+        if action.get("tool") in ("repeat_last_action",):
+            return
 
-    # ---------------- DIRECTORY ----------------
-    def set_last_directory(self, directory: str) -> None:
-        self.last_directory = directory
+        self.last_action = action
 
-    def get_last_directory(self) -> Optional[str]:
-        return self.last_directory
+    def get_last_action(self):
+        return self.last_action
 
-    # ---------------- FILE SEARCH ----------------
-    def set_search_results(self, results: List[str]) -> None:
-        self.search_results = results
-        self.last_opened_index = None  # reset pointer on new search
+    # -------- SEARCH MEMORY --------
 
-    def get_search_results(self) -> List[str]:
+    def set_search_results(self, results):
+        self.search_results = results or []
+        self.current_file_index = None
+
+    def get_search_results(self):
         return self.search_results
 
-    # ---------------- FILE NAVIGATION ----------------
-    def set_last_opened_index(self, index: int) -> None:
-        self.last_opened_index = index
+    # -------- FILE NAVIGATION --------
 
-    def get_last_opened_index(self) -> Optional[int]:
-        return self.last_opened_index
+    def set_current_file_index(self, index: int):
+        self.current_file_index = index
+
+    def get_current_file_index(self):
+        return self.current_file_index
+
+    def get_file_by_index(self, index: int):
+        if not self.search_results:
+            return None
+
+        try:
+            return self.search_results[index]
+        except IndexError:
+            return None

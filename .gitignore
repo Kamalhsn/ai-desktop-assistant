@@ -1,5 +1,37 @@
-# Python bytecode
+# --------------------
+# Python
+# --------------------
 __pycache__/
 *.pyc
-logs/
+*.pyo
 
+# --------------------
+# Virtual environments
+# --------------------
+.venv/
+venv/
+
+# --------------------
+# Logs
+# --------------------
+logs/
+*.log
+
+# --------------------
+# IDE / Editor
+# --------------------
+.vscode/
+.idea/
+
+# --------------------
+# Local exports / dumps
+# --------------------
+code_dump.txt
+project_snapshot.txt
+export_*.py
+
+# --------------------
+# OS
+# --------------------
+Thumbs.db
+.DS_Store

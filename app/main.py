@@ -43,8 +43,24 @@ def main() -> None:
             decision = planner.decide(user_input)
             logger.info(f"Agent decision: {decision}")
 
-            # --- Tool execution ---
-            running = router.route(decision)
+            # ---- Defensive handling ----
+            if not decision:
+                print("I couldn't understand that instruction.")
+                continue
+
+            # NOTE: normalize single-step into multi-step plan
+            if "plan" in decision:
+                plan = decision["plan"]
+            elif "tool" in decision:
+                plan = [decision]
+            else:
+                print("No executable actions found.")
+                continue
+
+            for step in plan:
+                running = router.route(step)
+                if not running:
+                    break
 
         except KeyboardInterrupt:
             logger.info("Keyboard interrupt received.")
